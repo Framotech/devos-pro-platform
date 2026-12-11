@@ -136,7 +136,7 @@ export default function HeroSection() {
         preload="auto"
         onEnded={handleVideoEnded}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-contain object-center will-change-transform md:object-cover"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
       />
 
       {/* Calm luminous breathing glow once settled on the final sphere frame */}
@@ -160,6 +160,12 @@ export default function HeroSection() {
         className="pointer-events-none absolute inset-0 bg-white/65 backdrop-blur-[1px]"
       />
 
+      {/* Subtle radial-masked architectural tech grid overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[5] bg-[linear-gradient(to_right,rgba(15,23,42,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.055)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_55%_at_50%_18%,#000_25%,transparent_85%)] [-webkit-mask-image:radial-gradient(ellipse_75%_55%_at_50%_18%,#000_25%,transparent_85%)]"
+      />
+
       {/* Subtle bottom edge blend into page canvas */}
       <div
         aria-hidden="true"
@@ -169,22 +175,22 @@ export default function HeroSection() {
       {/* Foreground copy & CTAs */}
       <div
         ref={copyRef}
-        className="relative z-10 mx-auto -mt-8 flex w-full max-w-4xl flex-col items-center px-6 py-16 text-center will-change-transform md:-mt-14"
+        className="relative z-10 mx-auto -mt-4 flex w-full max-w-5xl flex-col items-center px-5 py-12 text-center will-change-transform sm:px-6 sm:py-16 md:-mt-14"
       >
-        <h1 className="text-4xl leading-[1.04] font-bold tracking-[-0.035em] text-[var(--text)] sm:text-6xl md:text-7xl lg:text-[76px]">
+        <h1 className="text-[34px] leading-[1.1] font-bold tracking-[-0.035em] text-[var(--text)] min-[400px]:text-4xl sm:text-5xl md:text-6xl md:leading-[1.06] lg:text-[68px]">
           <span className="block">Smarter tools for</span>
-          <span className="block bg-gradient-to-r from-[var(--text)] via-[#1E3A8A] to-[var(--accent)] bg-clip-text pb-1 text-transparent">
+          <span className="block bg-gradient-to-r from-[var(--text)] via-[#1E3A8A] to-[var(--accent)] bg-clip-text pb-1 text-transparent sm:whitespace-nowrap">
             health and modern work.
           </span>
         </h1>
 
-        <p className="mt-6 max-w-2xl text-base leading-[1.6] font-normal text-[var(--text2)] sm:text-lg md:mt-7 md:text-[19px]">
+        <p className="mt-5 max-w-md text-base leading-[1.6] font-normal text-slate-600 sm:mt-6 sm:max-w-2xl sm:text-xl md:mt-7 md:text-[21px] md:leading-[1.55]">
           Thoughtful software, clear data insights, and practical learning built to help people and
           organizations make better decisions.
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-4 md:mt-11">
-          <Link href="/contact" className="btn btn-primary group">
+        <div className="mt-8 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:gap-4 md:mt-11">
+          <Link href="/contact" className="btn btn-primary group w-full sm:w-auto">
             Start a Project
             <svg
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -200,7 +206,11 @@ export default function HeroSection() {
               <polyline points="12 5 19 12 12 19" />
             </svg>
           </Link>
-          <button type="button" onClick={handleWatchOverview} className="btn btn-secondary">
+          <button
+            type="button"
+            onClick={handleWatchOverview}
+            className="btn btn-secondary w-full sm:w-auto"
+          >
             See How We Work
           </button>
         </div>
