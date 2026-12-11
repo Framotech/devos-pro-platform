@@ -45,7 +45,7 @@ const defaultResumeConfig: ResumeConfig = {
   email: '',
   location: 'Accra, Ghana',
   github: 'https://github.com/Framotech',
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/francisamoako',
   website: '',
 };
 
@@ -165,7 +165,18 @@ export default async function ResumePage() {
             {config.location && <div>{config.location}</div>}
             {config.email && <div>{config.email}</div>}
             {config.github && <div>{config.github}</div>}
-            {config.linkedin && <div>{config.linkedin}</div>}
+            {config.linkedin && (
+              <div>
+                <a
+                  href={config.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: 'inherit', textDecoration: 'none' }}
+                >
+                  {config.linkedin}
+                </a>
+              </div>
+            )}
             {config.website && <div>{config.website}</div>}
           </div>
         </header>

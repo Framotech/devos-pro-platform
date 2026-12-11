@@ -22,6 +22,7 @@ export interface StudioBrand {
   readonly tagline: string;
   readonly defaultEmail: string;
   readonly defaultGithubUrl: string;
+  readonly defaultLinkedinUrl: string;
 }
 
 export interface StudioChapter {
@@ -77,6 +78,7 @@ export const STUDIO_BRAND: StudioBrand = {
   tagline: 'Clinical Intelligence & Systems Engineering',
   defaultEmail: 'hello@willfortlabs.com',
   defaultGithubUrl: 'https://github.com/Framotech',
+  defaultLinkedinUrl: 'https://www.linkedin.com/in/francisamoako',
 };
 
 export const NAV_LINKS: readonly NavItem[] = [

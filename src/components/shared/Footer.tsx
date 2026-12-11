@@ -77,7 +77,7 @@ export default function Footer() {
     {
       label: `${STUDIO_BRAND.name} on LinkedIn`,
       title: 'LinkedIn',
-      href: config?.linkedin?.trim() || '#',
+      href: config?.linkedin?.trim() || STUDIO_BRAND.defaultLinkedinUrl,
       icon: <LinkedInIcon />,
     },
     {

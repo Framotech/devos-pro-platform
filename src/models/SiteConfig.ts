@@ -35,7 +35,7 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
     resume: { type: String, default: '' },
     github: { type: String, default: '' },
     twitter: { type: String, default: '' },
-    linkedin: { type: String, default: '' },
+    linkedin: { type: String, default: 'https://www.linkedin.com/in/francisamoako' },
     website: { type: String, default: '' },
     theme: { type: String, default: 'dark' },
     seoTitle: { type: String, default: '' },
@@ -46,8 +46,9 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
     showCourses: { type: Boolean, default: true },
     showHireMe: { type: Boolean, default: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-const SiteConfig = mongoose.models.SiteConfig || mongoose.model<ISiteConfig>('SiteConfig', SiteConfigSchema);
+const SiteConfig =
+  mongoose.models.SiteConfig || mongoose.model<ISiteConfig>('SiteConfig', SiteConfigSchema);
 export default SiteConfig;
