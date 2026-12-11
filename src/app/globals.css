@@ -66,24 +66,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    height: 40px;
-    padding: 0.625rem 1.125rem;
-    border-radius: 0.5rem;
+    gap: 0.625rem;
+    height: 3rem;
+    padding: 0 1.75rem;
+    border-radius: 9999px;
+    font-size: 0.9375rem;
     font-weight: 600;
-    font-size: 0.875rem;
     line-height: 1;
     letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--bg-canvas),
+      0 0 0 4px var(--accent);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
   }
 
   .btn:disabled,
@@ -93,44 +99,44 @@
   }
 
   .btn-sm {
-    height: 34px;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.8125rem;
+    height: 2.25rem;
+    padding: 0 1rem;
+    font-size: 0.875rem;
   }
 
   .btn-primary {
     background: var(--accent);
     color: #ffffff;
     border: 1px solid transparent;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
   }
 
   .btn-primary:hover {
-    background: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px var(--accent-glow, rgba(37, 99, 235, 0.22));
+    background: #1d4ed8;
+    box-shadow: 0 14px 30px -5px rgba(37, 99, 235, 0.5);
+    transform: translateY(-2px);
   }
 
   .btn-primary:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.98);
   }
 
   .btn-secondary {
-    background: var(--bg-elevated);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
     color: var(--text);
-    border: 1px solid var(--border-strong, #cbd5e1);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
   }
 
   .btn-secondary:hover {
-    background: var(--bg-surface);
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: translateY(-1px);
+    background: #ffffff;
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
   }
 
   .btn-secondary:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.98);
   }
 
   .btn-ghost {
@@ -145,7 +151,7 @@
   }
 
   .btn-ghost:active {
-    transform: translateY(0);
+    transform: scale(0.98);
   }
 }
 
@@ -157,7 +163,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1086,7 +1092,7 @@ body {
 }
 
 .public-main {
-  padding-top: 64px;
+  padding-top: 72px;
 }
 
 .site-nav__toggle {
@@ -1473,21 +1479,6 @@ body {
 }
 
 @media (max-width: 1100px) {
-  .hero-section {
-    grid-template-columns: 1fr !important;
-    min-height: auto !important;
-    gap: 2rem !important;
-  }
-
-  .hero-copy {
-    min-height: auto !important;
-    padding-top: 2rem !important;
-  }
-
-  .hero-projects {
-    padding-top: 0 !important;
-  }
-
   .about-grid,
   .contact-grid,
   .admin-dashboard-grid,
@@ -1650,47 +1641,12 @@ body {
   }
 
   .responsive-card-grid,
-  .hero-project-grid,
   .about-stats-grid,
   .form-grid-2,
   .public-main section div[style*='grid-template-columns: repeat(3'],
   .public-main section div[style*='grid-template-columns: repeat(2'],
   .public-main section div[style*='grid-template-columns: 1fr 1fr'] {
     grid-template-columns: 1fr !important;
-  }
-
-  .hero-section {
-    min-height: auto !important;
-    padding: 1.25rem 1rem 2rem !important;
-    gap: 1.75rem !important;
-  }
-
-  .hero-copy {
-    padding: 1.5rem 0 0 !important;
-  }
-
-  .hero-copy h1 {
-    font-size: clamp(3rem, 16vw, 4.35rem) !important;
-    line-height: 0.95 !important;
-  }
-
-  .hero-copy p {
-    max-width: none !important;
-    font-size: 1rem !important;
-    line-height: 1.65 !important;
-    margin-bottom: 1.5rem !important;
-  }
-
-  .hero-actions,
-  .hero-stats {
-    flex-direction: column !important;
-    gap: 0.75rem !important;
-  }
-
-  .hero-actions a {
-    width: 100%;
-    text-align: center;
-    min-height: 48px;
   }
 
   .contact-section {
@@ -1898,14 +1854,6 @@ body {
 @media (max-width: 520px) {
   .site-nav {
     padding: 0 0.75rem !important;
-  }
-
-  .public-main {
-    padding-top: 64px;
-  }
-
-  .hero-section h1 {
-    font-size: 2.55rem !important;
   }
 
   .admin-sidebar {
