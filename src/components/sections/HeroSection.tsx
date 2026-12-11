@@ -1,474 +1,326 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-
-const roles = [
-  'Software Engineer',
-  'DevOps Engineer',
-  'Full Stack Developer',
-  'System Architect',
-];
-
-interface Project {
-  _id: string;
-  name: string;
-  description: string;
-  techStack: string[];
-  status: string;
-  port: string;
-  githubLink: string;
-  liveLink: string;
-}
-
-const statusColors: Record<string, string> = {
-  running: '#00E676',
-  exited: '#8B949E',
-  paused: '#F0B429',
-};
-
-const getEmoji = (name: string) => {
-  const n = name.toLowerCase();
-  if (n.includes('docker') || n.includes('portfolio')) return '🐳';
-  if (n.includes('api') || n.includes('engine')) return '⚙️';
-  if (n.includes('award') || n.includes('bhadda')) return '🏆';
-  if (n.includes('academy') || n.includes('learn')) return '🎓';
-  if (n.includes('studio') || n.includes('design')) return '🎨';
-  if (n.includes('store') || n.includes('shop')) return '🛒';
-  return '🚀';
-};
-
-const fallback: Project[] = [
-  { _id: 'f1', name: 'DevOS Portfolio', description: 'Full-stack portfolio OS with containerized admin dashboard and automation pipelines.', techStack: ['Next.js', 'MongoDB', 'Docker', 'Clerk'], status: 'running', port: ':3000', githubLink: 'https://github.com/Framotech', liveLink: '' },
-  { _id: 'f2', name: 'Bhadda Awards System', description: 'Digital awards management platform designed for Bhadda Entertainment.', techStack: ['React', 'Node.js', 'MongoDB', 'Express'], status: 'exited', port: ':5000', githubLink: 'https://github.com/Framotech', liveLink: '' },
-  { _id: 'f3', name: 'Docker Portfolio v1', description: 'Original containerized portfolio with Express backend and custom admin dashboard.', techStack: ['React', 'Express', 'MongoDB', 'Docker'], status: 'exited', port: ':4000', githubLink: 'https://github.com/Framotech', liveLink: '' },
-];
-
-// Separate card component so key-based remount triggers animation cleanly
-function ContainerCard({
-  project,
-  serial,
-  large = false,
-}: {
-  project: Project;
-  serial: string;
-  large?: boolean;
-}) {
-  const color = statusColors[project.status] || 'var(--green)';
-  return (
-    <div
-      style={{
-        background: 'var(--bg2)',
-        border: '1px solid var(--border)',
-        borderRadius: '12px',
-        padding: '1.25rem',
-        gridColumn: large ? 'span 2' : 'span 1',
-        transition: 'border-color 0.25s, box-shadow 0.25s, transform 0.25s',
-        cursor: 'default',
-        animation: 'cardIn 0.45s ease both',
-      }}
-      onMouseEnter={e => {
-        const el = e.currentTarget as HTMLDivElement;
-        el.style.borderColor = 'var(--border-green)';
-        el.style.transform = 'translateY(-4px)';
-        el.style.boxShadow = '0 14px 32px rgba(0,0,0,0.35)';
-      }}
-      onMouseLeave={e => {
-        const el = e.currentTarget as HTMLDivElement;
-        el.style.borderColor = 'var(--border)';
-        el.style.transform = 'translateY(0)';
-        el.style.boxShadow = 'none';
-      }}
-    >
-      {/* Serial */}
-      <div style={{
-        fontFamily: 'var(--mono)', fontSize: '0.6rem',
-        color: 'var(--text3)', letterSpacing: '0.12em',
-        textTransform: 'uppercase', marginBottom: '0.6rem',
-      }}>
-        CONTAINER · {serial}
-      </div>
-
-      {/* Status row */}
-      <div style={{
-        display: 'flex', alignItems: 'center',
-        justifyContent: 'space-between', marginBottom: '0.75rem',
-      }}>
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '5px',
-          fontFamily: 'var(--mono)', fontSize: '0.65rem',
-          color, fontWeight: 600,
-        }}>
-          <span style={{
-            width: '6px', height: '6px', borderRadius: '50%',
-            background: color, boxShadow: `0 0 6px ${color}`,
-            animation: project.status === 'running' ? 'pulse 2s infinite' : 'none',
-          }} />
-          {project.status.toUpperCase()}
-        </div>
-        <div style={{
-          fontFamily: 'var(--mono)', fontSize: '0.63rem',
-          color: 'var(--blue)', padding: '3px 8px',
-          background: 'var(--blue-dim)',
-          border: '1px solid rgba(36,150,237,0.2)', borderRadius: '4px',
-        }}>
-          {project.port}
-        </div>
-      </div>
-
-      {/* Thumbnail */}
-      <div style={{
-        width: '100%',
-        height: large ? '120px' : '76px',
-        borderRadius: '8px',
-        background: 'linear-gradient(135deg, #1C2128, #0D1117)',
-        marginBottom: '0.75rem',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: large ? '2.2rem' : '1.6rem',
-        border: '1px solid var(--border)',
-        position: 'relative', overflow: 'hidden',
-      }}>
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: `
-            linear-gradient(rgba(0,230,118,0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0,230,118,0.04) 1px, transparent 1px)
-          `,
-          backgroundSize: '20px 20px',
-        }} />
-        <span style={{ position: 'relative', zIndex: 1 }}>{getEmoji(project.name)}</span>
-      </div>
-
-      {/* Name */}
-      <div style={{
-        fontWeight: 700,
-        fontSize: large ? '0.98rem' : '0.88rem',
-        marginBottom: '0.4rem',
-        color: 'var(--text)',
-      }}>
-        {project.name}
-      </div>
-
-      {/* Description — large card only */}
-      {large && (
-        <p style={{
-          fontSize: '0.78rem', color: 'var(--text2)',
-          lineHeight: 1.55, marginBottom: '0.75rem',
-        }}>
-          {project.description.slice(0, 90)}{project.description.length > 90 ? '...' : ''}
-        </p>
-      )}
-
-      {/* Tags */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-        {project.techStack.slice(0, large ? 4 : 2).map(tag => (
-          <span key={tag} style={{
-            fontFamily: 'var(--mono)', fontSize: '0.58rem',
-            padding: '2px 7px', background: 'var(--bg3)',
-            border: '1px solid var(--border)', borderRadius: '4px',
-            color: 'var(--text3)', textTransform: 'uppercase',
-          }}>
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { HERO_CONTENT } from '@/data/landing';
 
 export default function HeroSection() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState('');
-  const [typing, setTyping] = useState(true);
-  const [projects, setProjects] = useState<Project[]>(fallback);
-  const [page, setPage] = useState(0); // which group of 3 to show
+  const sectionRef = useRef<HTMLElement>(null);
+  const pointerGlowRef = useRef<HTMLDivElement>(null);
+  const scrollStageRef = useRef<HTMLDivElement>(null);
+  const videoStageRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
 
-  // Typing animation
+  const hasSettledRef = useRef(false);
+  const hasLeftHeroRef = useRef(false);
+
+  const [hasSettled, setHasSettled] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+
   useEffect(() => {
-    const current = roles[roleIndex];
-    let t: NodeJS.Timeout;
-    if (typing) {
-      if (displayed.length < current.length) {
-        t = setTimeout(() => setDisplayed(current.slice(0, displayed.length + 1)), 80);
-      } else {
-        t = setTimeout(() => setTyping(false), 2200);
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollStageEl = scrollStageRef.current;
+    const copyEl = copyRef.current;
+
+    if (prefersReducedMotion) {
+      if (scrollStageEl) scrollStageEl.style.transform = 'none';
+      if (copyEl) {
+        copyEl.style.transform = 'none';
+        copyEl.style.opacity = '1';
       }
-    } else {
-      if (displayed.length > 0) {
-        t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 38);
-      } else {
-        t = setTimeout(() => {
-          setRoleIndex(i => (i + 1) % roles.length);
-          setTyping(true);
-        }, 0);
-      }
+      return;
     }
-    return () => clearTimeout(t);
-  }, [displayed, typing, roleIndex]);
 
-  // Fetch real projects
-  useEffect(() => {
-    fetch('/api/projects/published')
-      .then(r => r.json())
-      .then(d => { if (Array.isArray(d) && d.length >= 1) setProjects(d); })
-      .catch(() => {});
+    let rafId = 0;
+
+    const applyScrollTransform = () => {
+      rafId = 0;
+      const section = sectionRef.current;
+      const scrollStage = scrollStageRef.current;
+      const copy = copyRef.current;
+      if (!section) return;
+
+      const rect = section.getBoundingClientRect();
+      const scrollSpan = Math.max(section.offsetHeight, window.innerHeight * 0.75, 1);
+      const progress = Math.min(Math.max(-rect.top / scrollSpan, 0), 1);
+
+      if (scrollStage) {
+        const scale = 1 + progress * 0.06;
+        scrollStage.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
+      if (copy) {
+        const translateY = -progress * 28;
+        const opacity = Math.max(0.2, 1 - progress * 0.85);
+        copy.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+        copy.style.opacity = opacity.toFixed(3);
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyScrollTransform);
+      }
+    };
+
+    applyScrollTransform();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
-  // Auto-rotate every 4s
   useEffect(() => {
-    if (projects.length <= 3) return;
-    const pages = Math.ceil(projects.length / 3);
-    const id = setInterval(() => setPage(p => (p + 1) % pages), 4000);
-    return () => clearInterval(id);
-  }, [projects]);
+    const section = sectionRef.current;
+    if (!section) return;
 
-  // Get the 3 cards for this page
-  const start = page * 3;
-  const trio = [
-    projects[start % projects.length],
-    projects[(start + 1) % projects.length],
-    projects[(start + 2) % projects.length],
-  ];
-  const pages = Math.ceil(projects.length / 3);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const video = videoRef.current;
+        if (!entry) return;
+
+        if (!entry.isIntersecting) {
+          hasLeftHeroRef.current = true;
+          setIsInView(false);
+          if (!hasSettledRef.current) {
+            video?.pause();
+          }
+          return;
+        }
+
+        setIsInView(true);
+
+        if (hasLeftHeroRef.current && !hasSettledRef.current && video) {
+          void video.play().catch(() => {});
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsHover = window.matchMedia('(hover: hover)').matches;
+    if (prefersReducedMotion || !supportsHover) return;
+
+    const section = sectionRef.current;
+    const glowLayer = pointerGlowRef.current;
+    if (!section || !glowLayer) return;
+
+    let rafId = 0;
+    let inside = false;
+    let targetX = 50;
+    let targetY = 38;
+    let currentX = 50;
+    let currentY = 38;
+    let opacity = 0;
+    const pull = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+    const tick = () => {
+      rafId = 0;
+
+      const targetOpacity = inside ? 1 : 0;
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      opacity += (targetOpacity - opacity) * 0.12;
+      if (!inside && opacity < 0.01) {
+        opacity = 0;
+      }
+
+      pull.x += (pull.targetX - pull.x) * 0.1;
+      pull.y += (pull.targetY - pull.y) * 0.1;
+      if (!inside && Math.abs(pull.x) < 0.002 && Math.abs(pull.y) < 0.002) {
+        pull.x = 0;
+        pull.y = 0;
+      }
+
+      glowLayer.style.setProperty('--pointer-x', `${currentX.toFixed(2)}%`);
+      glowLayer.style.setProperty('--pointer-y', `${currentY.toFixed(2)}%`);
+      glowLayer.style.opacity = opacity.toFixed(3);
+
+      const videoStage = videoStageRef.current;
+      if (videoStage) {
+        videoStage.style.transform = `translate3d(${(pull.x * 6).toFixed(2)}px, ${(pull.y * 6).toFixed(2)}px, 0)`;
+      }
+
+      const needsMoreFrames =
+        Math.abs(targetX - currentX) > 0.05 ||
+        Math.abs(targetY - currentY) > 0.05 ||
+        Math.abs(targetOpacity - opacity) > 0.01 ||
+        Math.abs(pull.targetX - pull.x) > 0.002 ||
+        Math.abs(pull.targetY - pull.y) > 0.002;
+
+      if (needsMoreFrames) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const u = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+      const v = Math.min(Math.max((event.clientY - rect.top) / rect.height, 0), 1);
+
+      targetX = u * 100;
+      targetY = v * 100;
+      pull.targetX = u * 2 - 1;
+      pull.targetY = v * 2 - 1;
+      inside = true;
+
+      scheduleFrame();
+    };
+
+    const handlePointerLeave = () => {
+      inside = false;
+      pull.targetX = 0;
+      pull.targetY = 0;
+      scheduleFrame();
+    };
+
+    section.addEventListener('pointermove', handlePointerMove, { passive: true });
+    section.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      section.removeEventListener('pointermove', handlePointerMove);
+      section.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, []);
+
+  const handleVideoEnded = () => {
+    videoRef.current?.pause();
+    hasSettledRef.current = true;
+    setHasSettled(true);
+  };
 
   return (
-    <section className="hero-section" style={{
-      minHeight: 'calc(100vh - 64px)',
-      display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
-      gap: '3rem',
-      padding: '2rem 2.5rem',
-      alignItems: 'start',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
-
-      {/* Grid BG */}
-      <div style={{
-        position: 'absolute', inset: 0,
-        backgroundImage: `
-          linear-gradient(rgba(0,230,118,0.022) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(0,230,118,0.022) 1px, transparent 1px)
-        `,
-        backgroundSize: '60px 60px',
-        pointerEvents: 'none',
-      }} />
-
-      {/* Glow orbs */}
-      <div style={{
-        position: 'absolute', top: '5%', left: '-15%',
-        width: '650px', height: '650px',
-        background: 'radial-gradient(circle, rgba(0,230,118,0.07) 0%, transparent 65%)',
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute', bottom: '-5%', right: '-5%',
-        width: '500px', height: '500px',
-        background: 'radial-gradient(circle, rgba(36,150,237,0.06) 0%, transparent 65%)',
-        pointerEvents: 'none',
-      }} />
-
-      {/* ── LEFT ── */}
-      <div className="hero-copy" style={{
-        position: 'relative', zIndex: 1,
-        display: 'flex', flexDirection: 'column', justifyContent: 'center',
-        minHeight: 'calc(100vh - 64px)',
-        paddingBottom: '2rem',
-        animation: 'fadeUp 0.8s ease both',
-      }}>
-
-        {/* Status badge */}
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: '8px',
-          padding: '5px 14px 5px 8px',
-          background: 'var(--bg2)',
-          border: '1px solid var(--border-green)',
-          borderRadius: '100px',
-          fontFamily: 'var(--mono)', fontSize: '0.72rem',
-          color: 'var(--text2)', marginBottom: '2rem',
-          width: 'fit-content',
-        }}>
-          <span style={{
-            width: '7px', height: '7px',
-            background: 'var(--green)', borderRadius: '50%',
-            boxShadow: '0 0 8px var(--green)',
-            animation: 'pulse 2s infinite',
-          }} />
-          CONTAINER STATUS:&nbsp;<b style={{ color: 'var(--green)' }}>RUNNING</b>
-          &nbsp;·&nbsp;AVAILABLE FOR WORK
-        </div>
-
-        {/* Typing role */}
-        <div style={{
-          fontFamily: 'var(--mono)', fontSize: '0.72rem',
-          color: 'var(--green)', letterSpacing: '0.2em',
-          textTransform: 'uppercase', marginBottom: '1rem',
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          minHeight: '1.2rem',
-        }}>
-          <span style={{ display: 'block', width: '24px', height: '1px', background: 'var(--green)', flexShrink: 0 }} />
-          {displayed}
-          <span style={{
-            width: '2px', height: '1em',
-            background: 'var(--green)', display: 'inline-block',
-            animation: 'blink 1s infinite', flexShrink: 0,
-          }} />
-        </div>
-
-        {/* Heading */}
-        <h1 style={{
-          fontSize: 'clamp(2.8rem, 5vw, 5rem)',
-          fontWeight: 700, lineHeight: 1.05,
-          letterSpacing: '-0.025em', marginBottom: '1.5rem',
-        }}>
-          <span style={{ display: 'block', overflow: 'hidden' }}>
-            <span style={{ display: 'block', animation: 'slideUp 0.7s ease both' }}>BUILD.</span>
-          </span>
-          <span style={{ display: 'block', overflow: 'hidden' }}>
-            <span style={{ display: 'block', color: 'var(--green)', animation: 'slideUp 0.7s 0.1s ease both' }}>CONTAIN.</span>
-          </span>
-          <span style={{ display: 'block', overflow: 'hidden' }}>
-            <span style={{ display: 'block', color: 'var(--text2)', animation: 'slideUp 0.7s 0.2s ease both' }}>DEPLOY.</span>
-          </span>
-        </h1>
-
-        <p style={{
-          fontSize: '1.05rem', color: 'var(--text2)',
-          lineHeight: 1.75, maxWidth: '480px', marginBottom: '2.5rem',
-          animation: 'fadeUp 0.8s 0.3s ease both',
-        }}>
-          I architect and ship production-grade systems. From containerized
-          microservices to full-stack platforms — everything runs, everything scales.
-        </p>
-
-        {/* CTAs */}
-        <div className="hero-actions" style={{
-          display: 'flex', gap: '1rem', flexWrap: 'wrap',
-          marginBottom: '3rem',
-          animation: 'fadeUp 0.8s 0.4s ease both',
-        }}>
-          <Link href="/projects" style={{
-            padding: '13px 28px',
-            background: 'var(--green)', color: '#000',
-            fontWeight: 700, fontSize: '0.9rem',
-            borderRadius: '8px', textDecoration: 'none',
-            transition: 'opacity 0.2s, transform 0.2s',
-            boxShadow: '0 4px 20px var(--green-glow)',
-          }}
-            onMouseEnter={e => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.opacity = '0.88';
-              el.style.transform = 'translateY(-2px)';
-            }}
-            onMouseLeave={e => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.opacity = '1';
-              el.style.transform = 'translateY(0)';
-            }}
-          >
-            View Projects →
-          </Link>
-          <Link href="/contact" style={{
-            padding: '13px 28px',
-            background: 'transparent', color: 'var(--text)',
-            fontWeight: 600, fontSize: '0.9rem',
-            borderRadius: '8px', textDecoration: 'none',
-            border: '1px solid var(--border)',
-            transition: 'border-color 0.2s, transform 0.2s',
-          }}
-            onMouseEnter={e => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.borderColor = 'rgba(255,255,255,0.2)';
-              el.style.transform = 'translateY(-2px)';
-            }}
-            onMouseLeave={e => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.borderColor = 'var(--border)';
-              el.style.transform = 'translateY(0)';
-            }}
-          >
-            Get In Touch
-          </Link>
-        </div>
-
-        {/* Stats */}
-        <div className="hero-stats" style={{
-          display: 'flex', gap: '2.5rem',
-          paddingTop: '2rem', borderTop: '1px solid var(--border)',
-          animation: 'fadeUp 0.8s 0.5s ease both',
-        }}>
-          {[
-            { val: '10+', label: 'Containers Shipped' },
-            { val: '3+', label: 'Years Building' },
-            { val: '100%', label: 'Open Source' },
-          ].map(s => (
-            <div key={s.label}>
-              <div style={{
-                fontFamily: 'var(--mono)', fontSize: '1.6rem',
-                fontWeight: 700, lineHeight: 1, color: 'var(--text)',
-              }}>
-                {s.val.replace(/[+%]/g, '')}
-                <span style={{ color: 'var(--green)' }}>{s.val.match(/[+%]/)?.[0]}</span>
-              </div>
-              <div style={{
-                fontSize: '0.72rem', color: 'var(--text3)',
-                textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '4px',
-              }}>
-                {s.label}
-              </div>
-            </div>
-          ))}
-        </div>
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-[calc(100svh-72px)] w-full items-center overflow-hidden bg-[#F8FAFC]"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.075)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.075)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_78%_64%_at_50%_26%,#000_25%,transparent_86%)] [-webkit-mask-image:radial-gradient(ellipse_78%_64%_at_50%_26%,#000_25%,transparent_86%)]" />
       </div>
 
-      {/* ── RIGHT — Cards ── */}
-      <div className="hero-projects" style={{
-        position: 'relative', zIndex: 1,
-        paddingTop: '2rem',
-        animation: 'fadeUp 1s 0.3s ease both',
-      }}>
+      <div
+        ref={pointerGlowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[3] opacity-0 will-change-[opacity]"
+        style={{
+          background:
+            'radial-gradient(460px circle at var(--pointer-x, 50%) var(--pointer-y, 38%), rgba(56, 189, 248, 0.14), rgba(37, 99, 235, 0.06) 42%, transparent 72%)',
+        }}
+      />
 
-        {/* Pagination dots */}
-        {pages > 1 && (
-          <div style={{
-            display: 'flex', gap: '0.4rem',
-            justifyContent: 'flex-end', marginBottom: '0.75rem',
-          }}>
-            {Array.from({ length: pages }).map((_, i) => (
-              <button key={i} onClick={() => setPage(i)} style={{
-                width: i === page ? '22px' : '7px',
-                height: '7px', borderRadius: '4px', border: 'none', padding: 0,
-                background: i === page ? 'var(--green)' : 'var(--border)',
-                cursor: 'pointer', transition: 'all 0.35s',
-              }} />
-            ))}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-8 px-4 py-10 sm:px-6 sm:py-12 md:flex-row lg:gap-12 lg:py-16">
+        <div ref={copyRef} className="w-full text-left will-change-transform md:w-[52%]">
+          <h1 className="text-3xl leading-[1.08] font-bold tracking-[-0.035em] text-[var(--text)] sm:text-5xl lg:text-[60px]">
+            {HERO_CONTENT.headlineLead}{' '}
+            <span className="bg-gradient-to-r from-[var(--text)] via-[#1E3A8A] to-[var(--accent)] bg-clip-text text-transparent">
+              {HERO_CONTENT.headlineAccent}
+            </span>
+          </h1>
+
+          <p className="mt-5 max-w-xl text-base leading-[1.6] font-normal text-slate-600 sm:mt-6 sm:text-lg lg:text-[19px]">
+            {HERO_CONTENT.subtitle}
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <Link
+              href={HERO_CONTENT.primaryCta.href}
+              className="btn btn-primary group w-full sm:w-auto"
+            >
+              {HERO_CONTENT.primaryCta.label}
+              <svg
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </Link>
+            <Link
+              href={HERO_CONTENT.secondaryCta.href}
+              className="btn btn-secondary w-full sm:w-auto"
+            >
+              {HERO_CONTENT.secondaryCta.label}
+            </Link>
           </div>
-        )}
+        </div>
 
-        {/* Card grid — key on page triggers CSS animation via cardIn keyframe */}
-        <div key={page} className="hero-project-grid" style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '1rem',
-        }}>
-          <ContainerCard
-            project={trio[0]}
-            serial="SRV-001"
-            large
-          />
-          <ContainerCard project={trio[1]} serial="SRV-002" />
-          <ContainerCard project={trio[2]} serial="SRV-003" />
+        <div className="flex w-full items-center justify-center md:w-[48%]">
+          <div ref={scrollStageRef} className="w-full max-w-[540px] will-change-transform">
+            <div ref={videoStageRef} className="relative w-full will-change-transform">
+              {hasSettled && (
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 transition-opacity duration-1000 ${
+                    isInView ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <div
+                    className="hero-ambient-glow h-full w-full bg-[radial-gradient(ellipse_52%_52%_at_50%_50%,rgba(56,189,248,0.24)_0%,rgba(37,99,235,0.12)_42%,transparent_76%)]"
+                    style={{ animationPlayState: isInView ? 'running' : 'paused' }}
+                  />
+                </div>
+              )}
+
+              <div
+                className="relative aspect-square w-full max-w-[540px] overflow-hidden"
+                style={{
+                  maskImage: 'radial-gradient(circle at 50% 50%, black 42%, transparent 74%)',
+                  WebkitMaskImage: 'radial-gradient(circle at 50% 50%, black 42%, transparent 74%)',
+                }}
+              >
+                <video
+                  ref={videoRef}
+                  src={HERO_CONTENT.videoSrc}
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="metadata"
+                  onEnded={handleVideoEnded}
+                  aria-hidden="true"
+                  className="pointer-events-none h-full w-full scale-105 object-cover brightness-[1.06] contrast-[1.05] will-change-transform"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <style>{`
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
+        @keyframes heroAmbientGlow {
+          0%, 100% {
+            opacity: 0.35;
+          }
+          50% {
+            opacity: 0.85;
+          }
         }
-        @keyframes cardIn {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
+        .hero-ambient-glow {
+          animation: heroAmbientGlow 6s ease-in-out infinite;
         }
       `}</style>
     </section>

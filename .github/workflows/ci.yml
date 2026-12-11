@@ -29,7 +29,6 @@ jobs:
       MEDIA_STORAGE_DRIVER: local
       MEDIA_UPLOAD_DIR: public/uploads
       NEXT_PUBLIC_MEDIA_BASE_URL: /uploads
-      NODE_ENV: production
 
     steps:
       - name: Checkout
@@ -42,7 +41,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --include=dev
 
       - name: Lint
         run: npm run lint
@@ -54,4 +53,6 @@ jobs:
         run: npm test
 
       - name: Build validation
+        env:
+          NODE_ENV: production
         run: npm run build

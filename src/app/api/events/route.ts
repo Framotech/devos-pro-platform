@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Event from '@/models/Event';
 
 export async function GET() {
   try {
     await connectDB();
-    const events = await Event.find().sort({ startDate: 1 });
+    const filter = (await isAdmin()) ? {} : { published: true };
+    const events = await Event.find(filter).sort({ startDate: 1 }).lean();
     return NextResponse.json(events);
   } catch {
     return NextResponse.json({ error: 'Failed to fetch events' }, { status: 500 });

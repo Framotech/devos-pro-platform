@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Project from '@/models/Project';
 import { z } from 'zod';
@@ -22,7 +23,8 @@ const projectSchema = z.object({
 export async function GET() {
   try {
     await connectDB();
-    const projects = await Project.find().sort({ order: 1 });
+    const filter = (await isAdmin()) ? {} : { published: true };
+    const projects = await Project.find(filter).sort({ order: 1 }).lean();
     return NextResponse.json(projects);
   } catch {
     return NextResponse.json({ error: 'Failed to fetch projects' }, { status: 500 });

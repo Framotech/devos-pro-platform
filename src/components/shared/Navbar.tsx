@@ -1,173 +1,192 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@clerk/nextjs';
+import BrandLogo from '@/components/ui/BrandLogo';
+import { NAV_LINKS } from '@/data/landing';
+
+function UserOutlineIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { isLoaded, isSignedIn } = useAuth();
   const [scrolled, setScrolled] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const mobileOpen = openPath === pathname;
+  const activeSession = Boolean(isLoaded && isSignedIn);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 16);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const links = [
-    { label: 'Home', href: '/' },
-    { label: 'Projects', href: '/projects' },
-    { label: 'Studio', href: '/studio' },
-    { label: 'Academy', href: '/academy' },
-    { label: 'Blog', href: '/blog' },
-  ];
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenPath(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileOpen]);
 
   return (
-    <nav
-      className="site-nav"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 2.5rem',
-        height: '64px',
-        background: scrolled ? 'rgba(13,17,23,0.95)' : 'rgba(13,17,23,0.8)',
-        backdropFilter: 'blur(20px)',
-        borderBottom: '1px solid var(--border)',
-        transition: 'background 0.3s',
-      }}
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 print:hidden ${
+        scrolled || mobileOpen
+          ? 'border-b border-[var(--border)] bg-[var(--bg-canvas)]/88 backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent'
+      }`}
     >
-      {/* Logo */}
-      <Link
-        href="/"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          textDecoration: 'none',
-          color: 'var(--text)',
-        }}
-      >
-        <div
-          style={{
-            width: '32px',
-            height: '32px',
-            background: 'var(--green)',
-            borderRadius: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.7rem',
-            fontWeight: 700,
-            color: '#000',
-            fontFamily: 'var(--mono)',
-          }}
-        >
-          FR
-        </div>
-        <span style={{ fontFamily: 'var(--mono)', fontSize: '0.85rem' }}>
-          framo<span style={{ color: 'var(--green)' }}>.</span>dev
-        </span>
-      </Link>
+      <div className="flex h-[72px] w-full items-center justify-between px-4 sm:px-6 md:px-10">
+        <BrandLogo priority onClick={() => setOpenPath(null)} />
 
-      {/* Navigation */}
-      <button
-        type="button"
-        className="site-nav__toggle"
-        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span />
-        <span />
-        <span />
-      </button>
-
-      <ul
-        className={menuOpen ? 'site-nav__links site-nav__links--open' : 'site-nav__links'}
-        style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', listStyle: 'none' }}
-      >
-        {links.map((link) => {
-          const active = pathname === link.href;
-          const hovering = hovered === link.href;
-          return (
-            <li key={link.href}>
+        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+          {NAV_LINKS.map((link) => {
+            const active = pathname.startsWith(link.href);
+            return (
               <Link
+                key={link.href}
                 href={link.href}
-                onClick={() => setMenuOpen(false)}
-                onMouseEnter={() => setHovered(link.href)}
-                onMouseLeave={() => setHovered(null)}
-                style={{
-                  display: 'block',
-                  textDecoration: 'none',
-                  fontSize: '0.9rem',
-                  fontWeight: 500,
-                  padding: '6px 14px',
-                  borderRadius: '6px',
-                  transition: 'all 0.2s',
-                  color: active || hovering ? 'var(--text)' : 'var(--text2)',
-                  background: hovering ? 'var(--bg3)' : 'transparent',
-                  border: hovering
-                    ? '1px solid var(--border)'
-                    : active
-                      ? '1px solid transparent'
-                      : '1px solid transparent',
-                  borderBottom:
-                    active && !hovering
-                      ? '1px solid var(--green)'
-                      : hovering
-                        ? '1px solid var(--border)'
-                        : '1px solid transparent',
-                }}
+                className={`text-[15px] tracking-[-0.01em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:text-base ${
+                  active
+                    ? 'font-semibold text-[var(--accent)]'
+                    : 'font-medium text-[var(--text2)] hover:text-[var(--text)]'
+                }`}
               >
                 {link.label}
               </Link>
-            </li>
-          );
-        })}
+            );
+          })}
 
-        {/* Hire Me CTA */}
-        <li>
-          <Link
-            href="/contact"
-            className="site-nav__cta"
-            onClick={() => setMenuOpen(false)}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.opacity = '0.85';
-              el.style.transform = 'translateY(-1px)';
-              el.style.boxShadow = '0 4px 15px var(--green-glow)';
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.opacity = '1';
-              el.style.transform = 'translateY(0)';
-              el.style.boxShadow = 'none';
-            }}
-            style={{
-              display: 'block',
-              padding: '8px 20px',
-              background: 'var(--green)',
-              color: '#000',
-              fontWeight: 700,
-              fontSize: '0.9rem',
-              borderRadius: '8px',
-              textDecoration: 'none',
-              marginLeft: '0.5rem',
-              transition: 'all 0.2s',
-            }}
+          <div className="ml-2 flex items-center">
+            <Link
+              href={activeSession ? '/admin/dashboard' : '/sign-in'}
+              aria-label={activeSession ? 'Admin Dashboard' : 'Sign in'}
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-[var(--text2)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              <UserOutlineIcon />
+              {activeSession && (
+                <span
+                  className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-canvas)]"
+                  aria-hidden="true"
+                />
+              )}
+            </Link>
+          </div>
+        </nav>
+
+        <button
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
+          onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text)] transition-colors duration-150 hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:hidden"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            aria-hidden="true"
           >
-            Hire Me →
-          </Link>
-        </li>
-      </ul>
-    </nav>
+            {mobileOpen ? (
+              <>
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+              </>
+            ) : (
+              <>
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </>
+            )}
+          </svg>
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <nav
+          id="mobile-nav-drawer"
+          aria-label="Mobile navigation"
+          className="border-t border-[var(--border)] border-b border-b-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 shadow-lg sm:px-6 sm:py-5 md:hidden"
+        >
+          <ul className="flex list-none flex-col divide-y divide-[var(--border)]">
+            {NAV_LINKS.map((link) => {
+              const active = pathname.startsWith(link.href);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpenPath(null)}
+                    className={`flex min-h-[44px] items-center py-2.5 text-lg tracking-[-0.01em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      active
+                        ? 'font-semibold text-[var(--accent)]'
+                        : 'font-medium text-[var(--text2)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-4 border-t border-[var(--border)] pt-4">
+            <Link
+              href={activeSession ? '/admin/dashboard' : '/sign-in'}
+              onClick={() => setOpenPath(null)}
+              aria-label={activeSession ? 'Admin Dashboard' : 'Sign in'}
+              className="flex min-h-[44px] w-full items-center gap-3 rounded-lg py-2 text-lg font-medium text-[var(--text2)] no-underline transition-colors hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text)]">
+                <UserOutlineIcon />
+                {activeSession && (
+                  <span
+                    className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-elevated)]"
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
+              {activeSession ? 'Admin Dashboard' : 'Sign in'}
+            </Link>
+          </div>
+        </nav>
+      )}
+    </header>
   );
 }

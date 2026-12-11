@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 interface Project {
@@ -253,14 +254,13 @@ export default function ProjectsSection() {
                 }}
               >
                 {project.image ? (
-                  <img
+                  <Image
                     src={project.image}
                     alt={project.name}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: '100%',
-                      height: '100%',
                       objectFit: 'cover',
                       opacity: 0.72,
                     }}
