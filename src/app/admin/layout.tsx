@@ -1,7 +1,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import AdminSidebar from '@/components/admin/AdminSidebar';
-import Cursor from '@/components/shared/Cursor';
 import { requireAdmin } from '@/lib/auth';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -13,30 +12,27 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <>
-      <Cursor />
+    <div
+      className="admin-shell"
+      style={{
+        display: 'flex',
+        minHeight: '100vh',
+        background: 'var(--bg)',
+      }}
+    >
+      <AdminSidebar />
       <div
-        className="admin-shell"
+        className="admin-main"
         style={{
-          display: 'flex',
+          flex: 1,
+          marginLeft: '260px',
           minHeight: '100vh',
-          background: 'var(--bg)',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
-        <AdminSidebar />
-        <div
-          className="admin-main"
-          style={{
-            flex: 1,
-            marginLeft: '260px',
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {children}
-        </div>
+        {children}
       </div>
-    </>
+    </div>
   );
 }

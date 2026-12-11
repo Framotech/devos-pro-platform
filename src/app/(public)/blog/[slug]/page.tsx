@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import connectDB from '@/lib/db';
 import Post from '@/models/Post';
@@ -66,11 +67,15 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       </header>
 
       {post.coverImage && (
-        <img
+        <Image
           src={post.coverImage}
           alt={post.title}
+          width={1200}
+          height={675}
+          unoptimized
           style={{
             width: '100%',
+            height: 'auto',
             maxHeight: '460px',
             objectFit: 'cover',
             borderRadius: '16px',

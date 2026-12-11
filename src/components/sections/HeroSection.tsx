@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { HERO_CONTENT } from '@/data/landing';
 
 export default function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const pointerGlowRef = useRef<HTMLDivElement>(null);
+  const scrollStageRef = useRef<HTMLDivElement>(null);
+  const videoStageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
 
@@ -14,14 +18,13 @@ export default function HeroSection() {
   const [hasSettled, setHasSettled] = useState(false);
   const [isInView, setIsInView] = useState(true);
 
-  // Scroll-linked zoom on video + subtle lift/fade on foreground copy
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const videoEl = videoRef.current;
+    const scrollStageEl = scrollStageRef.current;
     const copyEl = copyRef.current;
 
     if (prefersReducedMotion) {
-      if (videoEl) videoEl.style.transform = 'none';
+      if (scrollStageEl) scrollStageEl.style.transform = 'none';
       if (copyEl) {
         copyEl.style.transform = 'none';
         copyEl.style.opacity = '1';
@@ -34,7 +37,7 @@ export default function HeroSection() {
     const applyScrollTransform = () => {
       rafId = 0;
       const section = sectionRef.current;
-      const video = videoRef.current;
+      const scrollStage = scrollStageRef.current;
       const copy = copyRef.current;
       if (!section) return;
 
@@ -42,14 +45,14 @@ export default function HeroSection() {
       const scrollSpan = Math.max(section.offsetHeight, window.innerHeight * 0.75, 1);
       const progress = Math.min(Math.max(-rect.top / scrollSpan, 0), 1);
 
-      if (video) {
-        const scale = 1 + progress * 0.08;
-        video.style.transform = `scale(${scale.toFixed(4)})`;
+      if (scrollStage) {
+        const scale = 1 + progress * 0.06;
+        scrollStage.style.transform = `scale(${scale.toFixed(4)})`;
       }
 
       if (copy) {
-        const translateY = -progress * 36;
-        const opacity = Math.max(0.15, 1 - progress * 0.9);
+        const translateY = -progress * 28;
+        const opacity = Math.max(0.2, 1 - progress * 0.85);
         copy.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
         copy.style.opacity = opacity.toFixed(3);
       }
@@ -72,7 +75,6 @@ export default function HeroSection() {
     };
   }, []);
 
-  // IntersectionObserver: pause/resume intro off-screen; toggle ambient glow once settled
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -104,115 +106,207 @@ export default function HeroSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsHover = window.matchMedia('(hover: hover)').matches;
+    if (prefersReducedMotion || !supportsHover) return;
+
+    const section = sectionRef.current;
+    const glowLayer = pointerGlowRef.current;
+    if (!section || !glowLayer) return;
+
+    let rafId = 0;
+    let inside = false;
+    let targetX = 50;
+    let targetY = 38;
+    let currentX = 50;
+    let currentY = 38;
+    let opacity = 0;
+    const pull = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+    const tick = () => {
+      rafId = 0;
+
+      const targetOpacity = inside ? 1 : 0;
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      opacity += (targetOpacity - opacity) * 0.12;
+      if (!inside && opacity < 0.01) {
+        opacity = 0;
+      }
+
+      pull.x += (pull.targetX - pull.x) * 0.1;
+      pull.y += (pull.targetY - pull.y) * 0.1;
+      if (!inside && Math.abs(pull.x) < 0.002 && Math.abs(pull.y) < 0.002) {
+        pull.x = 0;
+        pull.y = 0;
+      }
+
+      glowLayer.style.setProperty('--pointer-x', `${currentX.toFixed(2)}%`);
+      glowLayer.style.setProperty('--pointer-y', `${currentY.toFixed(2)}%`);
+      glowLayer.style.opacity = opacity.toFixed(3);
+
+      const videoStage = videoStageRef.current;
+      if (videoStage) {
+        videoStage.style.transform = `translate3d(${(pull.x * 6).toFixed(2)}px, ${(pull.y * 6).toFixed(2)}px, 0)`;
+      }
+
+      const needsMoreFrames =
+        Math.abs(targetX - currentX) > 0.05 ||
+        Math.abs(targetY - currentY) > 0.05 ||
+        Math.abs(targetOpacity - opacity) > 0.01 ||
+        Math.abs(pull.targetX - pull.x) > 0.002 ||
+        Math.abs(pull.targetY - pull.y) > 0.002;
+
+      if (needsMoreFrames) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const u = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+      const v = Math.min(Math.max((event.clientY - rect.top) / rect.height, 0), 1);
+
+      targetX = u * 100;
+      targetY = v * 100;
+      pull.targetX = u * 2 - 1;
+      pull.targetY = v * 2 - 1;
+      inside = true;
+
+      scheduleFrame();
+    };
+
+    const handlePointerLeave = () => {
+      inside = false;
+      pull.targetX = 0;
+      pull.targetY = 0;
+      scheduleFrame();
+    };
+
+    section.addEventListener('pointermove', handlePointerMove, { passive: true });
+    section.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      section.removeEventListener('pointermove', handlePointerMove);
+      section.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, []);
+
   const handleVideoEnded = () => {
     videoRef.current?.pause();
     hasSettledRef.current = true;
     setHasSettled(true);
   };
 
-  const handleWatchOverview = () => {
-    const nextSection = sectionRef.current?.nextElementSibling;
-    if (!nextSection) return;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    nextSection.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  };
-
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[calc(100svh-72px)] w-full items-center justify-center overflow-hidden bg-[var(--bg-canvas)]"
+      className="relative flex min-h-[calc(100svh-72px)] w-full items-center overflow-hidden bg-[#F8FAFC]"
     >
-      {/* Plays once from start to finish, then freezes cleanly on the final frame */}
-      <video
-        ref={videoRef}
-        src="/media/hero-showcase.mp4"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        onEnded={handleVideoEnded}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.075)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.075)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_78%_64%_at_50%_26%,#000_25%,transparent_86%)] [-webkit-mask-image:radial-gradient(ellipse_78%_64%_at_50%_26%,#000_25%,transparent_86%)]" />
+      </div>
+
+      <div
+        ref={pointerGlowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+        className="pointer-events-none absolute inset-0 z-[3] opacity-0 will-change-[opacity]"
+        style={{
+          background:
+            'radial-gradient(460px circle at var(--pointer-x, 50%) var(--pointer-y, 38%), rgba(56, 189, 248, 0.14), rgba(37, 99, 235, 0.06) 42%, transparent 72%)',
+        }}
       />
 
-      {/* Calm luminous breathing glow once settled on the final sphere frame */}
-      {hasSettled && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-1000 ${
-            isInView ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div
-            className="hero-ambient-glow h-full w-full bg-[radial-gradient(ellipse_44%_44%_at_50%_54%,rgba(56,189,248,0.22)_0%,rgba(37,99,235,0.12)_42%,transparent_74%)]"
-            style={{ animationPlayState: isInView ? 'running' : 'paused' }}
-          />
-        </div>
-      )}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-8 px-4 py-10 sm:px-6 sm:py-12 md:flex-row lg:gap-12 lg:py-16">
+        <div ref={copyRef} className="w-full text-left will-change-transform md:w-[52%]">
+          <h1 className="text-3xl leading-[1.08] font-bold tracking-[-0.035em] text-[var(--text)] sm:text-5xl lg:text-[60px]">
+            {HERO_CONTENT.headlineLead}{' '}
+            <span className="bg-gradient-to-r from-[var(--text)] via-[#1E3A8A] to-[var(--accent)] bg-clip-text text-transparent">
+              {HERO_CONTENT.headlineAccent}
+            </span>
+          </h1>
 
-      {/* Soft, even light-mode readability overlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/65 backdrop-blur-[1px]"
-      />
+          <p className="mt-5 max-w-xl text-base leading-[1.6] font-normal text-slate-600 sm:mt-6 sm:text-lg lg:text-[19px]">
+            {HERO_CONTENT.subtitle}
+          </p>
 
-      {/* Subtle radial-masked architectural tech grid overlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[5] bg-[linear-gradient(to_right,rgba(15,23,42,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.055)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_55%_at_50%_18%,#000_25%,transparent_85%)] [-webkit-mask-image:radial-gradient(ellipse_75%_55%_at_50%_18%,#000_25%,transparent_85%)]"
-      />
-
-      {/* Subtle bottom edge blend into page canvas */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent"
-      />
-
-      {/* Foreground copy & CTAs */}
-      <div
-        ref={copyRef}
-        className="relative z-10 mx-auto -mt-4 flex w-full max-w-5xl flex-col items-center px-5 py-12 text-center will-change-transform sm:px-6 sm:py-16 md:-mt-14"
-      >
-        <h1 className="text-[34px] leading-[1.1] font-bold tracking-[-0.035em] text-[var(--text)] min-[400px]:text-4xl sm:text-5xl md:text-6xl md:leading-[1.06] lg:text-[68px]">
-          <span className="block">Smarter tools for</span>
-          <span className="block bg-gradient-to-r from-[var(--text)] via-[#1E3A8A] to-[var(--accent)] bg-clip-text pb-1 text-transparent sm:whitespace-nowrap">
-            health and modern work.
-          </span>
-        </h1>
-
-        <p className="mt-5 max-w-md text-base leading-[1.6] font-normal text-slate-600 sm:mt-6 sm:max-w-2xl sm:text-xl md:mt-7 md:text-[21px] md:leading-[1.55]">
-          Thoughtful software, clear data insights, and practical learning built to help people and
-          organizations make better decisions.
-        </p>
-
-        <div className="mt-8 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:gap-4 md:mt-11">
-          <Link href="/contact" className="btn btn-primary group w-full sm:w-auto">
-            Start a Project
-            <svg
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <Link
+              href={HERO_CONTENT.primaryCta.href}
+              className="btn btn-primary group w-full sm:w-auto"
             >
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </Link>
-          <button
-            type="button"
-            onClick={handleWatchOverview}
-            className="btn btn-secondary w-full sm:w-auto"
-          >
-            See How We Work
-          </button>
+              {HERO_CONTENT.primaryCta.label}
+              <svg
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </Link>
+            <Link
+              href={HERO_CONTENT.secondaryCta.href}
+              className="btn btn-secondary w-full sm:w-auto"
+            >
+              {HERO_CONTENT.secondaryCta.label}
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex w-full items-center justify-center md:w-[48%]">
+          <div ref={scrollStageRef} className="w-full max-w-[540px] will-change-transform">
+            <div ref={videoStageRef} className="relative w-full will-change-transform">
+              {hasSettled && (
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 transition-opacity duration-1000 ${
+                    isInView ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <div
+                    className="hero-ambient-glow h-full w-full bg-[radial-gradient(ellipse_52%_52%_at_50%_50%,rgba(56,189,248,0.24)_0%,rgba(37,99,235,0.12)_42%,transparent_76%)]"
+                    style={{ animationPlayState: isInView ? 'running' : 'paused' }}
+                  />
+                </div>
+              )}
+
+              <div
+                className="relative aspect-square w-full max-w-[540px] overflow-hidden"
+                style={{
+                  maskImage: 'radial-gradient(circle at 50% 50%, black 42%, transparent 74%)',
+                  WebkitMaskImage: 'radial-gradient(circle at 50% 50%, black 42%, transparent 74%)',
+                }}
+              >
+                <video
+                  ref={videoRef}
+                  src={HERO_CONTENT.videoSrc}
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="metadata"
+                  onEnded={handleVideoEnded}
+                  aria-hidden="true"
+                  className="pointer-events-none h-full w-full scale-105 object-cover brightness-[1.06] contrast-[1.05] will-change-transform"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

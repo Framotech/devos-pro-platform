@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import VideoPlayer from '@/components/shared/VideoPlayer';
 import connectDB from '@/lib/db';
@@ -63,14 +64,13 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         }}
       >
         {(course.bannerImage || course.thumbnail) && (
-          <img
+          <Image
             src={course.bannerImage || course.thumbnail}
             alt={course.title}
+            fill
+            unoptimized
+            sizes="100vw"
             style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
               objectFit: 'cover',
               opacity: 0.35,
             }}

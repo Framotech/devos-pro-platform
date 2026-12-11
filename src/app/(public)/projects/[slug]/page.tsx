@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import connectDB from '@/lib/db';
 import Project from '@/models/Project';
@@ -40,7 +41,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       style={{ padding: '4rem 2.5rem 6rem', maxWidth: 1120, margin: '0 auto' }}
     >
       <div className="project-detail-hero">
-        {project.image && <img src={project.image} alt={project.name} loading="eager" />}
+        {project.image && (
+          <Image src={project.image} alt={project.name} fill unoptimized sizes="100vw" priority />
+        )}
         <div />
         <article>
           <span>

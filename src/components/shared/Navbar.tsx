@@ -1,16 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
-
-const NAV_LINKS = [
-  { label: 'Explore', href: '/projects' },
-  { label: 'Research', href: '/blog' },
-  { label: 'Academy', href: '/academy' },
-] as const;
+import BrandLogo from '@/components/ui/BrandLogo';
+import { NAV_LINKS } from '@/data/landing';
 
 function UserOutlineIcon() {
   return (
@@ -48,6 +43,9 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpenPath(null);
@@ -55,7 +53,10 @@ export default function Navbar() {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileOpen]);
 
   return (
@@ -66,22 +67,8 @@ export default function Navbar() {
           : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <div className="flex h-[72px] w-full items-center justify-between px-6 md:px-10">
-        <Link
-          href="/"
-          onClick={() => setOpenPath(null)}
-          className="flex shrink-0 items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-          aria-label="Willfort Labs home"
-        >
-          <Image
-            src="/logo.png"
-            alt="Willfort Labs"
-            width={160}
-            height={36}
-            priority
-            className="h-9 w-auto shrink-0 object-contain"
-          />
-        </Link>
+      <div className="flex h-[72px] w-full items-center justify-between px-4 sm:px-6 md:px-10">
+        <BrandLogo priority onClick={() => setOpenPath(null)} />
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => {
@@ -156,7 +143,7 @@ export default function Navbar() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-t border-[var(--border)] border-b border-b-[var(--border)] bg-[var(--bg-elevated)] px-6 py-5 shadow-lg md:hidden"
+          className="border-t border-[var(--border)] border-b border-b-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 shadow-lg sm:px-6 sm:py-5 md:hidden"
         >
           <ul className="flex list-none flex-col divide-y divide-[var(--border)]">
             {NAV_LINKS.map((link) => {
@@ -166,7 +153,7 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     onClick={() => setOpenPath(null)}
-                    className={`block py-3 text-lg tracking-[-0.01em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    className={`flex min-h-[44px] items-center py-2.5 text-lg tracking-[-0.01em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       active
                         ? 'font-semibold text-[var(--accent)]'
                         : 'font-medium text-[var(--text2)] hover:text-[var(--text)]'
@@ -184,7 +171,7 @@ export default function Navbar() {
               href={activeSession ? '/admin/dashboard' : '/sign-in'}
               onClick={() => setOpenPath(null)}
               aria-label={activeSession ? 'Admin Dashboard' : 'Sign in'}
-              className="flex w-full items-center gap-3 rounded-lg py-2 text-lg font-medium text-[var(--text2)] no-underline transition-colors hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="flex min-h-[44px] w-full items-center gap-3 rounded-lg py-2 text-lg font-medium text-[var(--text2)] no-underline transition-colors hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text)]">
                 <UserOutlineIcon />
