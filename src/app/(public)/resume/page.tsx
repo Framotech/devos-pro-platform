@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PrintButton from '@/components/shared/PrintButton';
 import connectDB from '@/lib/db';
+import { normalizeLinkedinUrl } from '@/lib/social';
 import Experience from '@/models/Experience';
 import Project from '@/models/Project';
 import SiteConfig from '@/models/SiteConfig';
@@ -168,12 +169,12 @@ export default async function ResumePage() {
             {config.linkedin && (
               <div>
                 <a
-                  href={config.linkedin}
+                  href={normalizeLinkedinUrl(config.linkedin)}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: 'inherit', textDecoration: 'none' }}
                 >
-                  {config.linkedin}
+                  {normalizeLinkedinUrl(config.linkedin)}
                 </a>
               </div>
             )}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUp, Mail } from 'lucide-react';
 import BrandLogo from '@/components/ui/BrandLogo';
 import { FOOTER_NAVIGATION, STUDIO_BRAND } from '@/data/landing';
+import { normalizeExternalUrl, normalizeLinkedinUrl } from '@/lib/social';
 
 interface SiteConfigSummary {
   email?: string;
@@ -77,25 +78,25 @@ export default function Footer() {
     {
       label: `${STUDIO_BRAND.name} on LinkedIn`,
       title: 'LinkedIn',
-      href: config?.linkedin?.trim() || STUDIO_BRAND.defaultLinkedinUrl,
+      href: normalizeLinkedinUrl(config?.linkedin),
       icon: <LinkedInIcon />,
     },
     {
       label: `${STUDIO_BRAND.name} on X`,
       title: 'X',
-      href: config?.twitter?.trim() || '#',
+      href: normalizeExternalUrl(config?.twitter, '#'),
       icon: <XIcon />,
     },
     {
       label: `${STUDIO_BRAND.name} on YouTube`,
       title: 'YouTube',
-      href: config?.youtube?.trim() || '#',
+      href: normalizeExternalUrl(config?.youtube, '#'),
       icon: <YouTubeIcon />,
     },
     {
       label: `${STUDIO_BRAND.name} on GitHub`,
       title: 'GitHub',
-      href: config?.github?.trim() || STUDIO_BRAND.defaultGithubUrl,
+      href: normalizeExternalUrl(config?.github, STUDIO_BRAND.defaultGithubUrl),
       icon: <GitHubIcon />,
     },
     {

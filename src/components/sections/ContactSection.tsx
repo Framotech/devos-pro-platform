@@ -167,7 +167,7 @@ export default function ContactSection() {
             { label: 'Location', value: 'Tarkwa, Ghana', icon: '📍' },
             {
               label: 'LinkedIn',
-              value: 'linkedin.com/in/francisamoako',
+              value: 'https://www.linkedin.com/in/francisamoako',
               href: 'https://www.linkedin.com/in/francisamoako',
               icon: 'in',
             },
