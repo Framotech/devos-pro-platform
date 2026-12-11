@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@clerk/nextjs';
 import BrandLogo from '@/components/ui/BrandLogo';
 import { NAV_LINKS } from '@/data/landing';
 
@@ -27,11 +26,9 @@ function UserOutlineIcon() {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { isLoaded, isSignedIn } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const mobileOpen = openPath === pathname;
-  const activeSession = Boolean(isLoaded && isSignedIn);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 16);
@@ -58,6 +55,8 @@ export default function Navbar() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileOpen]);
+
+  const academyActive = pathname.startsWith('/academy');
 
   return (
     <header
@@ -90,17 +89,16 @@ export default function Navbar() {
 
           <div className="ml-2 flex items-center">
             <Link
-              href={activeSession ? '/admin/dashboard' : '/sign-in'}
-              aria-label={activeSession ? 'Admin Dashboard' : 'Sign in'}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-[var(--text2)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              href="/academy"
+              aria-label="Academy Student Portal"
+              title="Student Portal"
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                academyActive
+                  ? 'bg-[var(--bg-surface)] text-[var(--accent)]'
+                  : 'text-[var(--text2)] hover:bg-[var(--bg-surface)] hover:text-[var(--text)]'
+              }`}
             >
               <UserOutlineIcon />
-              {activeSession && (
-                <span
-                  className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-canvas)]"
-                  aria-hidden="true"
-                />
-              )}
             </Link>
           </div>
         </nav>
@@ -168,21 +166,19 @@ export default function Navbar() {
 
           <div className="mt-4 border-t border-[var(--border)] pt-4">
             <Link
-              href={activeSession ? '/admin/dashboard' : '/sign-in'}
+              href="/academy"
               onClick={() => setOpenPath(null)}
-              aria-label={activeSession ? 'Admin Dashboard' : 'Sign in'}
-              className="flex min-h-[44px] w-full items-center gap-3 rounded-lg py-2 text-lg font-medium text-[var(--text2)] no-underline transition-colors hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              aria-label="Academy Student Portal"
+              className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg py-2 text-lg font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                academyActive
+                  ? 'text-[var(--accent)]'
+                  : 'text-[var(--text2)] hover:text-[var(--text)]'
+              }`}
             >
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text)]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-surface)] text-current">
                 <UserOutlineIcon />
-                {activeSession && (
-                  <span
-                    className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-elevated)]"
-                    aria-hidden="true"
-                  />
-                )}
               </span>
-              {activeSession ? 'Admin Dashboard' : 'Sign in'}
+              Student Portal
             </Link>
           </div>
         </nav>

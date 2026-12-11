@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider signInUrl="/admin/sign-in" afterSignOutUrl="/">
       <html
         lang="en"
         className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}

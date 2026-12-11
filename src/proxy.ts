@@ -23,6 +23,7 @@ const isPublicRoute = createRouteMatcher([
   '/blog(.*)',
   '/academy(.*)',
   '/contact(.*)',
+  '/sign-in(.*)',
   '/admin/sign-in(.*)',
 ]);
 
@@ -46,7 +47,9 @@ export default clerkMiddleware(async (auth, req) => {
   }
 
   if (!isPublicRoute(req) && isAdminRoute(req)) {
-    await auth.protect();
+    const signInUrl = new URL('/admin/sign-in', req.url);
+    signInUrl.searchParams.set('redirect_url', req.url);
+    await auth.protect({ unauthenticatedUrl: signInUrl.toString() });
   }
 });
 

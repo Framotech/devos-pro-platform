@@ -1,5 +1,14 @@
+import type { Metadata } from 'next';
 import { SignIn } from '@clerk/nextjs';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Admin Sign In | Willfort Labs',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const systemChecks = [
   { label: 'Identity gateway', value: 'Clerk secured', tone: 'var(--green)' },
@@ -13,10 +22,10 @@ export default function AdminSignInPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel auth-panel--intro" aria-labelledby="admin-access-title">
-        <Link href="/" className="auth-brand" aria-label="Return to Framo homepage">
-          <span className="auth-brand__mark">FR</span>
+        <Link href="/" className="auth-brand" aria-label="Return to Willfort Labs homepage">
+          <span className="auth-brand__mark">WL</span>
           <span>
-            framo<span>·</span>dev
+            willfort<span>·</span>labs
             <small>admin control room</small>
           </span>
         </Link>
@@ -26,10 +35,10 @@ export default function AdminSignInPage() {
             <span />
             Secure console
           </div>
-          <h1 id="admin-access-title">Administrator access for the Framo operating system.</h1>
+          <h1 id="admin-access-title">Administrator access for Willfort Labs.</h1>
           <p>
-            Manage portfolio content, leads, courses, studio work, and business signals from
-            one protected control surface.
+            Manage projects, research posts, leads, courses, studio assets, and operational signals
+            from one protected control surface.
           </p>
         </div>
 
@@ -40,14 +49,20 @@ export default function AdminSignInPage() {
             <span />
           </div>
           <div className="auth-terminal__body">
-            <p><strong>$</strong> boot admin-gateway --mode secure</p>
-            <p><strong>status</strong> identity challenge required</p>
-            <p><strong>scope</strong> content · crm · revenue · settings</p>
+            <p>
+              <strong>$</strong> boot admin-gateway --mode secure
+            </p>
+            <p>
+              <strong>status</strong> identity challenge required
+            </p>
+            <p>
+              <strong>scope</strong> content · crm · revenue · settings
+            </p>
           </div>
         </div>
 
         <div className="auth-checks">
-          {systemChecks.map(check => (
+          {systemChecks.map((check) => (
             <div key={check.label}>
               <span style={{ background: check.tone, boxShadow: `0 0 10px ${check.tone}` }} />
               <div>
@@ -73,11 +88,12 @@ export default function AdminSignInPage() {
           </div>
 
           <SignIn
-            routing="hash"
-            forceRedirectUrl="/admin/dashboard"
+            routing="path"
+            path="/admin/sign-in"
+            fallbackRedirectUrl="/admin"
             appearance={{
               variables: {
-                colorPrimary: '#00E676',
+                colorPrimary: '#2563EB',
                 colorBackground: '#161B22',
                 colorText: '#E6EDF3',
                 colorTextSecondary: '#8B949E',
@@ -92,20 +108,21 @@ export default function AdminSignInPage() {
                 cardBox: 'auth-clerk-card',
                 card: 'auth-clerk-card',
                 header: 'auth-clerk-hidden',
-                footer: 'auth-clerk-footer',
+                footer: 'auth-clerk-hidden',
+                footerAction: 'auth-clerk-hidden',
+                footerActionLink: 'auth-clerk-hidden',
                 socialButtonsBlockButton: 'auth-clerk-social',
                 formButtonPrimary: 'auth-clerk-primary',
                 formFieldInput: 'auth-clerk-input',
                 formFieldLabel: 'auth-clerk-label',
                 identityPreview: 'auth-clerk-identity',
                 formFieldAction: 'auth-clerk-link',
-                footerActionLink: 'auth-clerk-link',
               },
             }}
           />
 
           <div className="auth-scopes" aria-label="Protected admin areas">
-            {accessScopes.map(scope => (
+            {accessScopes.map((scope) => (
               <span key={scope}>{scope}</span>
             ))}
           </div>
