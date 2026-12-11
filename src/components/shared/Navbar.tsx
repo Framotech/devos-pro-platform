@@ -1,83 +1,50 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+
+const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Studio', href: '/studio' },
+  { label: 'Academy', href: '/academy' },
+  { label: 'Blog', href: '/blog' },
+] as const;
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const links = [
-    { label: 'Home', href: '/' },
-    { label: 'Projects', href: '/projects' },
-    { label: 'Studio', href: '/studio' },
-    { label: 'Academy', href: '/academy' },
-    { label: 'Blog', href: '/blog' },
-  ];
-
   return (
     <nav
-      className="site-nav"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 2.5rem',
-        height: '64px',
-        background: scrolled ? 'rgba(13,17,23,0.95)' : 'rgba(13,17,23,0.8)',
-        backdropFilter: 'blur(20px)',
-        borderBottom: '1px solid var(--border)',
-        transition: 'background 0.3s',
-      }}
+      className={`site-nav fixed top-0 left-0 right-0 z-[100] flex h-16 items-center justify-between border-b border-border-subtle px-10 backdrop-blur-xl transition-colors duration-300 ${
+        scrolled ? 'bg-elevated/95 shadow-xs' : 'bg-elevated/85'
+      }`}
     >
-      {/* Logo */}
       <Link
         href="/"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          textDecoration: 'none',
-          color: 'var(--text)',
-        }}
+        className="flex shrink-0 items-center no-underline"
+        aria-label="Willfort Labs home"
       >
-        <div
-          style={{
-            width: '32px',
-            height: '32px',
-            background: 'var(--green)',
-            borderRadius: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.7rem',
-            fontWeight: 700,
-            color: '#000',
-            fontFamily: 'var(--mono)',
-          }}
-        >
-          FR
-        </div>
-        <span style={{ fontFamily: 'var(--mono)', fontSize: '0.85rem' }}>
-          framo<span style={{ color: 'var(--green)' }}>.</span>dev
-        </span>
+        <Image
+          src="/logo.png"
+          alt="Willfort Labs"
+          width={152}
+          height={34}
+          priority
+          className="h-[34px] w-auto shrink-0 object-contain"
+        />
       </Link>
 
-      {/* Navigation */}
       <button
         type="button"
         className="site-nav__toggle"
@@ -91,41 +58,21 @@ export default function Navbar() {
       </button>
 
       <ul
-        className={menuOpen ? 'site-nav__links site-nav__links--open' : 'site-nav__links'}
-        style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', listStyle: 'none' }}
+        className={`site-nav__links flex list-none items-center gap-1 ${
+          menuOpen ? 'site-nav__links--open' : ''
+        }`}
       >
-        {links.map((link) => {
-          const active = pathname === link.href;
-          const hovering = hovered === link.href;
+        {NAV_LINKS.map((link) => {
+          const active =
+            link.href === '/'
+              ? pathname === '/'
+              : pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <li key={link.href}>
               <Link
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                onMouseEnter={() => setHovered(link.href)}
-                onMouseLeave={() => setHovered(null)}
-                style={{
-                  display: 'block',
-                  textDecoration: 'none',
-                  fontSize: '0.9rem',
-                  fontWeight: 500,
-                  padding: '6px 14px',
-                  borderRadius: '6px',
-                  transition: 'all 0.2s',
-                  color: active || hovering ? 'var(--text)' : 'var(--text2)',
-                  background: hovering ? 'var(--bg3)' : 'transparent',
-                  border: hovering
-                    ? '1px solid var(--border)'
-                    : active
-                      ? '1px solid transparent'
-                      : '1px solid transparent',
-                  borderBottom:
-                    active && !hovering
-                      ? '1px solid var(--green)'
-                      : hovering
-                        ? '1px solid var(--border)'
-                        : '1px solid transparent',
-                }}
+                className={`btn btn-ghost btn-sm ${active ? 'bg-accent-tint text-accent' : ''}`}
               >
                 {link.label}
               </Link>
@@ -133,36 +80,11 @@ export default function Navbar() {
           );
         })}
 
-        {/* Hire Me CTA */}
         <li>
           <Link
             href="/contact"
-            className="site-nav__cta"
             onClick={() => setMenuOpen(false)}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.opacity = '0.85';
-              el.style.transform = 'translateY(-1px)';
-              el.style.boxShadow = '0 4px 15px var(--green-glow)';
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLAnchorElement;
-              el.style.opacity = '1';
-              el.style.transform = 'translateY(0)';
-              el.style.boxShadow = 'none';
-            }}
-            style={{
-              display: 'block',
-              padding: '8px 20px',
-              background: 'var(--green)',
-              color: '#000',
-              fontWeight: 700,
-              fontSize: '0.9rem',
-              borderRadius: '8px',
-              textDecoration: 'none',
-              marginLeft: '0.5rem',
-              transition: 'all 0.2s',
-            }}
+            className="site-nav__cta btn btn-primary btn-sm ml-2"
           >
             Hire Me →
           </Link>

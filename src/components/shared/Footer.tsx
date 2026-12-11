@@ -1,87 +1,107 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+
+interface SiteConfigSummary {
+  email?: string;
+  location?: string;
+  github?: string;
+  linkedin?: string;
+  twitter?: string;
+}
+
+const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Studio', href: '/studio' },
+  { label: 'Academy', href: '/academy' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Community', href: '/community' },
+] as const;
+
+const WORK_LINKS = [
+  { label: 'Featured Projects', href: '/projects' },
+  { label: 'Design Studio', href: '/studio' },
+  { label: 'Engineering Academy', href: '/academy' },
+] as const;
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const [config, setConfig] = useState<SiteConfigSummary | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/config')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data === 'object') {
+          setConfig(data as SiteConfigSummary);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const email = config?.email?.trim() || 'hello@willfortlabs.com';
+  const location = config?.location?.trim() || 'Accra, Ghana';
+  const githubUrl = config?.github?.trim() || 'https://github.com/Framotech';
+
+  const connectLinks: { label: string; href: string; external?: boolean }[] = [
+    { label: 'Start a Project', href: '/contact' },
+    { label: 'GitHub', href: githubUrl, external: true },
+    ...(config?.linkedin?.trim()
+      ? [{ label: 'LinkedIn', href: config.linkedin.trim(), external: true }]
+      : []),
+    ...(config?.twitter?.trim()
+      ? [{ label: 'Twitter / X', href: config.twitter.trim(), external: true }]
+      : []),
+    { label: email, href: `mailto:${email}` },
+  ];
 
   return (
-    <footer style={{
-      borderTop: '1px solid var(--border)',
-      background: 'var(--bg)',
-      padding: '3rem 2.5rem 2rem',
-    }}>
-      <div className="site-footer__grid" style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        display: 'grid',
-        gridTemplateColumns: '2fr 1fr 1fr 1fr',
-        gap: '3rem',
-        marginBottom: '3rem',
-      }}>
-        {/* Brand */}
+    <footer className="border-t border-border-subtle bg-elevated px-10 pt-12 pb-8">
+      <div className="site-footer__grid mx-auto mb-12 grid max-w-[1200px] grid-cols-[2fr_1fr_1fr_1fr] gap-12">
         <div>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '10px',
-            marginBottom: '1rem',
-          }}>
-            <div style={{
-              width: '32px', height: '32px',
-              background: 'var(--green)', borderRadius: '6px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '0.7rem', fontWeight: 700, color: '#000',
-            }}>FR</div>
-            <span style={{
-              fontFamily: 'var(--mono)', fontSize: '0.85rem', color: 'var(--text)',
-            }}>
-              framo<span style={{ color: 'var(--green)' }}>.</span>dev
-            </span>
-          </div>
-          <p style={{
-            fontSize: '0.85rem', color: 'var(--text2)',
-            lineHeight: 1.7, maxWidth: '260px', marginBottom: '1.25rem',
-          }}>
-            Production-grade systems for modern infrastructure.
+          <Link
+            href="/"
+            className="mb-4 inline-flex shrink-0 items-center no-underline"
+            aria-label="Willfort Labs home"
+          >
+            <Image
+              src="/logo.png"
+              alt="Willfort Labs"
+              width={152}
+              height={34}
+              className="h-[34px] w-auto shrink-0 object-contain"
+            />
+          </Link>
+          <p className="mb-5 max-w-[280px] text-sm leading-relaxed text-ink-secondary">
+            Production-grade software engineering, cloud infrastructure, and modern web platforms.
           </p>
-          {/* Status */}
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '6px',
-            fontFamily: 'var(--mono)', fontSize: '0.68rem', color: 'var(--text3)',
-          }}>
-            <span style={{
-              width: '6px', height: '6px', borderRadius: '50%',
-              background: 'var(--green)', boxShadow: '0 0 6px var(--green)',
-              animation: 'pulse 2s infinite',
-            }} />
+          <div className="inline-flex items-center gap-2 font-mono text-[0.68rem] text-ink-muted">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-secondary"
+              style={{ animation: 'pulse 2s infinite' }}
+            />
             All systems operational
           </div>
         </div>
 
-        {/* Navigation */}
         <div>
-          <div style={{
-            fontFamily: 'var(--mono)', fontSize: '0.65rem',
-            color: 'var(--text3)', textTransform: 'uppercase',
-            letterSpacing: '0.15em', marginBottom: '1rem',
-          }}>
+          <div className="mb-4 font-mono text-[0.65rem] tracking-[0.15em] text-ink-muted uppercase">
             Navigation
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            {[
-              { label: 'Home', href: '/' },
-              { label: 'Projects', href: '/projects' },
-              { label: 'Studio', href: '/studio' },
-              { label: 'Academy', href: '/academy' },
-              { label: 'Blog', href: '/blog' },
-              { label: 'Contact', href: '/contact' },
-              { label: 'Community', href: '/community' },
-            ].map(link => (
-              <Link key={link.href} href={link.href} style={{
-                fontSize: '0.88rem', color: 'var(--text2)',
-                textDecoration: 'none', transition: 'color 0.2s',
-              }}
-                onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--green)'}
-                onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text2)'}
+          <div className="flex flex-col gap-2.5">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm text-ink-secondary no-underline transition-colors duration-200 hover:text-accent"
               >
                 {link.label}
               </Link>
@@ -89,30 +109,16 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Work */}
         <div>
-          <div style={{
-            fontFamily: 'var(--mono)', fontSize: '0.65rem',
-            color: 'var(--text3)', textTransform: 'uppercase',
-            letterSpacing: '0.15em', marginBottom: '1rem',
-          }}>
-            Work
+          <div className="mb-4 font-mono text-[0.65rem] tracking-[0.15em] text-ink-muted uppercase">
+            Explore
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            {[
-              { label: 'DevOS Portfolio', href: '/projects' },
-              { label: 'Bhadda Awards', href: '/projects' },
-              { label: 'Docker Portfolio v1', href: '/projects' },
-              { label: 'GitHub', href: 'https://github.com/Framotech' },
-            ].map(link => (
-              <Link key={link.label} href={link.href}
-                target={link.href.startsWith('http') ? '_blank' : undefined}
-                style={{
-                  fontSize: '0.88rem', color: 'var(--text2)',
-                  textDecoration: 'none', transition: 'color 0.2s',
-                }}
-                onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--green)'}
-                onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text2)'}
+          <div className="flex flex-col gap-2.5">
+            {WORK_LINKS.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                className="text-sm text-ink-secondary no-underline transition-colors duration-200 hover:text-accent"
               >
                 {link.label}
               </Link>
@@ -120,28 +126,18 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Contact */}
         <div>
-          <div style={{
-            fontFamily: 'var(--mono)', fontSize: '0.65rem',
-            color: 'var(--text3)', textTransform: 'uppercase',
-            letterSpacing: '0.15em', marginBottom: '1rem',
-          }}>
+          <div className="mb-4 font-mono text-[0.65rem] tracking-[0.15em] text-ink-muted uppercase">
             Connect
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            {[
-              { label: 'Hire Me', href: '/contact' },
-              { label: 'LinkedIn', href: '#' },
-              { label: 'Twitter / X', href: '#' },
-              { label: 'Email Me', href: 'mailto:francis@framo.dev' },
-            ].map(link => (
-              <Link key={link.label} href={link.href} style={{
-                fontSize: '0.88rem', color: 'var(--text2)',
-                textDecoration: 'none', transition: 'color 0.2s',
-              }}
-                onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--green)'}
-                onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text2)'}
+          <div className="flex flex-col gap-2.5">
+            {connectLinks.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noreferrer' : undefined}
+                className="text-sm text-ink-secondary no-underline transition-colors duration-200 hover:text-accent"
               >
                 {link.label}
               </Link>
@@ -150,27 +146,16 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div style={{
-        maxWidth: '1200px', margin: '0 auto',
-        paddingTop: '2rem', borderTop: '1px solid var(--border)',
-        display: 'flex', justifyContent: 'space-between',
-        alignItems: 'center', flexWrap: 'wrap', gap: '1rem',
-      }}>
-        <div style={{
-          fontFamily: 'var(--mono)', fontSize: '0.68rem', color: 'var(--text3)',
-        }}>
-          @ {year} Francis Amoako.
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-8">
+        <div className="font-mono text-[0.68rem] text-ink-muted">
+          © {year} Willfort Labs. All rights reserved.
         </div>
-        <div style={{
-          fontFamily: 'var(--mono)', fontSize: '0.68rem', color: 'var(--text3)',
-          display: 'flex', alignItems: 'center', gap: '6px',
-        }}>
-          <span style={{
-            width: '6px', height: '6px', borderRadius: '50%',
-            background: 'var(--green)', animation: 'pulse 2s infinite',
-          }} />
-          Accra, Ghana
+        <div className="flex items-center gap-2 font-mono text-[0.68rem] text-ink-muted">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-secondary"
+            style={{ animation: 'pulse 2s infinite' }}
+          />
+          {location}
         </div>
       </div>
     </footer>
