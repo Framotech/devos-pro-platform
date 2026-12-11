@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Studio from '@/models/Studio';
 
 export async function GET() {
   try {
     await connectDB();
-    const items = await Studio.find().sort({ order: 1, createdAt: -1 });
+    const filter = (await isAdmin()) ? {} : { published: true };
+    const items = await Studio.find(filter).sort({ order: 1, createdAt: -1 }).lean();
     return NextResponse.json(items);
   } catch {
     return NextResponse.json({ error: 'Failed to fetch studio work' }, { status: 500 });

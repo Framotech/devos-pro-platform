@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Course from '@/models/Course';
 
@@ -20,7 +21,8 @@ function normalizeCoursePayload(body: Record<string, unknown>) {
 export async function GET() {
   try {
     await connectDB();
-    const courses = await Course.find().sort({ createdAt: -1 });
+    const filter = (await isAdmin()) ? {} : { published: true };
+    const courses = await Course.find(filter).sort({ createdAt: -1 }).lean();
     return NextResponse.json(courses);
   } catch {
     return NextResponse.json({ error: 'Failed to fetch courses' }, { status: 500 });

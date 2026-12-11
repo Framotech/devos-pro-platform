@@ -1,11 +1,5 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI!;
-
-if (!MONGODB_URI) {
-  throw new Error('Please define MONGODB_URI in .env.local');
-}
-
 declare global {
   var mongoose: {
     conn: mongoose.Connection | null;
@@ -20,14 +14,28 @@ if (!cached) {
 }
 
 async function connectDB() {
-  if (cached.conn) {
+  if (cached.conn && cached.conn.readyState === 1) {
     return cached.conn;
   }
 
+  if (cached.conn && cached.conn.readyState !== 1) {
+    cached.conn = null;
+    cached.promise = null;
+  }
+
   if (!cached.promise) {
+    const mongoUri = process.env.MONGODB_URI;
+    if (!mongoUri) {
+      throw new Error('Please define MONGODB_URI in .env.local');
+    }
+
     cached.promise = mongoose
-      .connect(MONGODB_URI)
-      .then((mongoose) => mongoose.connection);
+      .connect(mongoUri, { bufferCommands: false })
+      .then((mongooseInstance) => mongooseInstance.connection)
+      .catch((err) => {
+        cached.promise = null;
+        throw err;
+      });
   }
 
   cached.conn = await cached.promise;

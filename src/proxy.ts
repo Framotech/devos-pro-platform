@@ -2,11 +2,21 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
 const isApiRoute = createRouteMatcher(['/api(.*)']);
-const isPublicApiWriteRoute = createRouteMatcher([
-  '/api/contact(.*)',
-  '/api/testimonials',
+const isProtectedApiRoute = createRouteMatcher(['/api/leads(.*)', '/api/revenue(.*)']);
+const isPublicApiReadRoute = createRouteMatcher([
+  '/api/config',
+  '/api/courses(.*)',
+  '/api/events(.*)',
+  '/api/experience(.*)',
   '/api/lab(.*)',
+  '/api/posts(.*)',
+  '/api/projects(.*)',
+  '/api/skills(.*)',
+  '/api/studio(.*)',
+  '/api/testimonials(.*)',
+  '/api/videos(.*)',
 ]);
+const isPublicApiWriteRoute = createRouteMatcher(['/api/contact(.*)', '/api/testimonials']);
 const isPublicRoute = createRouteMatcher([
   '/',
   '/projects(.*)',
@@ -14,13 +24,23 @@ const isPublicRoute = createRouteMatcher([
   '/academy(.*)',
   '/contact(.*)',
   '/admin/sign-in(.*)',
-  '/api/contact(.*)',
-  '/api/lab(.*)',
-  '/api/projects(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
-  if (isApiRoute(req) && req.method !== 'GET' && !isPublicApiWriteRoute(req)) {
+  if (isApiRoute(req)) {
+    if (isProtectedApiRoute(req)) {
+      await auth.protect();
+      return;
+    }
+
+    if (req.method === 'GET' && isPublicApiReadRoute(req)) {
+      return;
+    }
+
+    if (req.method === 'POST' && isPublicApiWriteRoute(req)) {
+      return;
+    }
+
     await auth.protect();
     return;
   }

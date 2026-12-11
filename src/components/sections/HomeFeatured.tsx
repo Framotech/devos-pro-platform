@@ -24,6 +24,7 @@ interface Course {
   duration: string;
   price: number;
   techStack: string[];
+  published?: boolean;
 }
 
 interface Video {
@@ -36,6 +37,7 @@ interface Video {
   category: string;
   duration: string;
   description: string;
+  published?: boolean;
 }
 
 const statusColors: Record<string, string> = {
@@ -126,8 +128,8 @@ export default function HomeFeatured() {
       fetch('/api/videos').then((r) => r.json()),
     ])
       .then(([c, v]) => {
-        setCourses(Array.isArray(c) ? c.filter((x: Course) => x).slice(0, 3) : []);
-        setVideos(Array.isArray(v) ? v.filter((x: Video) => x).slice(0, 3) : []);
+        setCourses(Array.isArray(c) ? c.filter((x: Course) => x && x.published).slice(0, 3) : []);
+        setVideos(Array.isArray(v) ? v.filter((x: Video) => x && x.published).slice(0, 3) : []);
         setLoadingAcademy(false);
       })
       .catch(() => setLoadingAcademy(false));
